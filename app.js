@@ -1,5 +1,5 @@
 /* ──────────────────────────────────────────
-   Circle of Fifths Quiz — app.js
+   Rove CircleOfFifthsTrainer — app.js
    Levels + Major/Minor selection
    ────────────────────────────────────────── */
 

@@ -1,4 +1,4 @@
-# Circle of Fifths Quiz
+# Rove CircleOfFifthsTrainer
 
 A simple web-based quiz for practicing major and minor key signatures using the circle of fifths.
 
@@ -32,6 +32,6 @@ The app is a Progressive Web App (PWA): it has a web manifest ([manifest.webmani
 2. Open the site in Chrome on Android.
 3. Tap **Install app** (or ⋮ menu → **Add to Home screen → Install**).
 
-The service worker is network-first: when online the app always loads the latest files; offline it uses the cached copy. Bumping `CACHE` in [sw.js](sw.js) (e.g. `fifths-quiz-v2`) is optional and just clears out old cached files.
+The service worker is network-first: when online the app always loads the latest files; offline it uses the cached copy. Bumping `CACHE` in [sw.js](sw.js) (e.g. `circle-of-fifths-trainer-v2`) is optional and just clears out old cached files.
 
 Icons live in [icons/](icons/); `icon-maskable.svg` is the source for the maskable Android icon.

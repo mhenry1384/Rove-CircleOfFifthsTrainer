@@ -1,7 +1,7 @@
 // Service worker: lets the app install and work offline.
 // Network-first: when online, always fetch the latest files (and update the
 // cache); when offline, fall back to the cached copy.
-const CACHE = "fifths-quiz-v1";
+const CACHE = "circle-of-fifths-trainer-v1";
 const ASSETS = [
   "./",
   "index.html",
