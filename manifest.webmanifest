@@ -1,6 +1,6 @@
 {
   "name": "Rove CircleOfFifthsTrainer",
-  "short_name": "COF Trainer",
+  "short_name": "CircleOfFifths",
   "description": "Practice major and minor key signatures using the circle of fifths.",
   "start_url": "./",
   "scope": "./",
