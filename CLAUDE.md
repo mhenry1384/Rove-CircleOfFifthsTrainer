@@ -1,3 +1,2 @@
-See [AGENTS.md](AGENTS.md) for project instructions.
-
+@../../dotfiles/AGENTS.md
 @AGENTS.md
