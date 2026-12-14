@@ -13,7 +13,7 @@
   <body>
     <div class="app">
       <!-- App version: increment on every change (see AGENTS.md) -->
-      <h1>Rove Circle Of Fifths Trainer <span class="version">v6</span></h1>
+      <h1>Rove Circle Of Fifths Trainer <span class="version">v7</span></h1>
       <div class="score-bar">
         <span id="score">Score: 0 / 0</span>
         <button id="reset-btn" class="reset-btn">Reset</button>
@@ -48,7 +48,7 @@
         </div>
 
         <!-- Staff / Key Signature Display -->
-        <div class="staff-container">
+        <div id="staff-container" class="staff-container">
           <svg
             id="staff-svg"
             viewBox="0 30 320 130"
@@ -88,6 +88,11 @@
           </svg>
         </div>
 
+        <!-- Fill-in-the-circle question (built in app.js) -->
+        <div id="circle-container" class="staff-container circle-container hidden">
+          <svg id="circle-svg" viewBox="0 0 320 320" xmlns="http://www.w3.org/2000/svg"></svg>
+        </div>
+
         <!-- Answer Buttons -->
         <div class="answers">
           <p id="answer-label" class="answer-label">
@@ -121,6 +126,8 @@
           </div>
           <!-- Name-the-key pickers (built in app.js) -->
           <div id="name-answers" class="hidden"></div>
+          <!-- Fill-in-the-circle key picker (built in app.js) -->
+          <div id="circle-answers" class="hidden"></div>
           <div class="submit-row">
             <button id="done-btn" class="done-btn">Done</button>
           </div>

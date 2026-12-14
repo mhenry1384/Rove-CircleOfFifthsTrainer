@@ -192,6 +192,10 @@ const promptTextEl = document.getElementById("prompt-text");
 const answerLabelEl = document.getElementById("answer-label");
 const accidentalAnswersEl = document.getElementById("accidental-answers");
 const nameAnswersEl = document.getElementById("name-answers");
+const staffContainerEl = document.getElementById("staff-container");
+const circleContainerEl = document.getElementById("circle-container");
+const circleSvg = document.getElementById("circle-svg");
+const circleAnswersEl = document.getElementById("circle-answers");
 const levelSelect = document.getElementById("level-select");
 const modeButtons = document.querySelectorAll(".mode-button[data-mode]");
 let mode = "major"; // "major" | "minor" | "both"
@@ -313,6 +317,24 @@ function buildQuestionPool() {
       pool.push({ id: `name:${key.major}`, type: "name", key });
     }
   });
+
+  // "circle" questions: one per quality + side (sharp/flat) that has keys in
+  // this level, e.g. "fill in the sharp major keys".
+  const groups = new Map();
+  activeKeys.forEach((key) => {
+    if (key.type === "none") return;
+    const quality = key.name === key.major ? "major" : "minor";
+    const id = `circle:${quality}:${key.type}`;
+    if (!groups.has(id)) {
+      groups.set(id, { id, type: "circle", quality, side: key.type, keys: [] });
+    }
+    groups.get(id).keys.push(key);
+  });
+  groups.forEach((q) => {
+    q.keys.sort((a, b) => a.accidentals.length - b.accidentals.length);
+    pool.push(q);
+  });
+
   questionPool = pool;
   remainingQuestions = [...pool];
 }
@@ -361,7 +383,24 @@ function loadQuestion() {
   });
   doneBtn.textContent = "Done";
 
-  if (questionType === "signature") {
+  const isCircle = questionType === "circle";
+  staffContainerEl.classList.toggle("hidden", isCircle);
+  circleContainerEl.classList.toggle("hidden", !isCircle);
+  circleAnswersEl.classList.add("hidden");
+  keyNameEl.classList.remove("category");
+
+  if (isCircle) {
+    promptTextEl.textContent = "Fill in the circle of fifths:";
+    keyNameEl.textContent = `${currentQuestion.side === "sharp" ? "Sharp" : "Flat"} ${currentQuestion.quality} keys`;
+    keyNameEl.classList.remove("hidden");
+    keyNameEl.classList.add("category");
+    answerLabelEl.textContent =
+      "Tap a spot on the circle, pick its key, then click Done:";
+    accidentalAnswersEl.classList.add("hidden");
+    nameAnswersEl.classList.add("hidden");
+    circleAnswersEl.classList.remove("hidden");
+    startCircleQuestion(currentQuestion);
+  } else if (questionType === "signature") {
     promptTextEl.textContent = "What is the key signature for";
     keyNameEl.textContent = displayKeyName(currentKey.name);
     keyNameEl.classList.remove("hidden");
@@ -592,6 +631,10 @@ function handleDone() {
     handleNameDone();
     return;
   }
+  if (questionType === "circle") {
+    handleCircleDone();
+    return;
+  }
   answered = true;
   total++;
 
@@ -678,6 +721,216 @@ function handleNameDone() {
   } else {
     feedbackEl.classList.add("incorrect");
     feedbackEl.textContent = `❌  Not quite — ${sigText} is ${answers}.`;
+  }
+
+  scoreEl.textContent = `Score: ${correct} / ${total}`;
+}
+
+// ── Fill-in-the-circle question ──
+// The circle has 12 spots, clockwise from C (or a) at the top. A key with n
+// sharps sits n spots clockwise; a key with n flats sits n spots counter-
+// clockwise. Only the keys of the asked side that are in the level get a
+// blank spot to fill in.
+const SVG_NS = "http://www.w3.org/2000/svg";
+const CIRCLE_CENTER = 160;
+const CIRCLE_RADIUS = 112;
+const SLOT_RADIUS = 21;
+let circleSlots = []; // { pos, count, answer, choice, el }
+let activeSlot = -1;
+
+function circlePoint(pos, radius) {
+  const angle = ((pos * 30 - 90) * Math.PI) / 180;
+  return {
+    x: CIRCLE_CENTER + radius * Math.cos(angle),
+    y: CIRCLE_CENTER + radius * Math.sin(angle),
+  };
+}
+
+function svgEl(tag, attrs, text) {
+  const el = document.createElementNS(SVG_NS, tag);
+  Object.entries(attrs).forEach(([k, v]) => el.setAttribute(k, v));
+  if (text != null) el.textContent = text;
+  return el;
+}
+
+/** How a tonic is shown for the asked quality: lowercase for minor */
+function showTonic(tonic, quality) {
+  return quality === "minor" ? tonic.toLowerCase() : tonic;
+}
+
+function startCircleQuestion(q) {
+  const symbol = q.side === "sharp" ? "♯" : "♭";
+  circleSlots = q.keys.map((key) => {
+    const count = key.accidentals.length;
+    return {
+      pos: q.side === "sharp" ? count : 12 - count,
+      count,
+      answer: tonicOf(key.name),
+      choice: null,
+      el: null,
+    };
+  });
+
+  circleSvg.innerHTML = "";
+  circleSvg.appendChild(
+    svgEl("circle", {
+      class: "circle-ring",
+      cx: CIRCLE_CENTER,
+      cy: CIRCLE_CENTER,
+      r: CIRCLE_RADIUS,
+    }),
+  );
+  circleSvg.appendChild(
+    svgEl(
+      "text",
+      { class: "circle-center", x: CIRCLE_CENTER, y: CIRCLE_CENTER },
+      symbol,
+    ),
+  );
+
+  // Empty spots (not asked) are small dots; C / a at the top is the anchor.
+  const asked = new Set(circleSlots.map((s) => s.pos));
+  for (let pos = 1; pos < 12; pos++) {
+    if (asked.has(pos)) continue;
+    const p = circlePoint(pos, CIRCLE_RADIUS);
+    circleSvg.appendChild(svgEl("circle", { class: "circle-dot", cx: p.x, cy: p.y, r: 4 }));
+  }
+  const top = circlePoint(0, CIRCLE_RADIUS);
+  const anchor = svgEl("g", { class: "circle-anchor" });
+  anchor.appendChild(svgEl("circle", { cx: top.x, cy: top.y, r: SLOT_RADIUS }));
+  anchor.appendChild(
+    svgEl("text", { x: top.x, y: top.y }, showTonic(q.quality === "major" ? "C" : "A", q.quality)),
+  );
+  circleSvg.appendChild(anchor);
+  const topLabel = circlePoint(0, CIRCLE_RADIUS + 34);
+  circleSvg.appendChild(svgEl("text", { class: "circle-count", x: topLabel.x, y: topLabel.y }, "0"));
+
+  circleSlots.forEach((slot, i) => {
+    const p = circlePoint(slot.pos, CIRCLE_RADIUS);
+    const g = svgEl("g", { class: "circle-slot" });
+    g.appendChild(svgEl("circle", { cx: p.x, cy: p.y, r: SLOT_RADIUS }));
+    g.appendChild(svgEl("text", { class: "slot-text", x: p.x, y: p.y }));
+    g.addEventListener("click", () => selectSlot(i));
+    slot.el = g;
+    circleSvg.appendChild(g);
+
+    const lp = circlePoint(slot.pos, CIRCLE_RADIUS + 34);
+    circleSvg.appendChild(
+      svgEl("text", { class: "circle-count", x: lp.x, y: lp.y }, `${slot.count}${symbol}`),
+    );
+  });
+
+  buildTonicPicker(q.quality);
+  activeSlot = 0;
+  refreshCircle();
+}
+
+/** 21 tonic buttons: a row of flats, naturals and sharps */
+function buildTonicPicker(quality) {
+  circleAnswersEl.innerHTML = "";
+  [
+    ["Flats", "♭"],
+    ["Naturals", ""],
+    ["Sharps", "♯"],
+  ].forEach(([heading, acc]) => {
+    const group = document.createElement("div");
+    group.className = "btn-group";
+    const h = document.createElement("p");
+    h.className = "group-heading";
+    h.textContent = heading;
+    group.appendChild(h);
+    const row = document.createElement("div");
+    row.className = "btn-row";
+    LETTERS.forEach((letter) => {
+      const tonic = letter + acc;
+      const btn = document.createElement("button");
+      btn.className = "toggle-btn";
+      btn.dataset.tonic = tonic;
+      btn.textContent = showTonic(tonic, quality);
+      btn.addEventListener("click", () => chooseTonic(tonic));
+      row.appendChild(btn);
+    });
+    group.appendChild(row);
+    circleAnswersEl.appendChild(group);
+  });
+}
+
+function selectSlot(i) {
+  if (answered) return;
+  activeSlot = i;
+  refreshCircle();
+}
+
+/** Fill the active spot, then move on to the next empty one */
+function chooseTonic(tonic) {
+  if (answered || activeSlot < 0) return;
+  circleSlots[activeSlot].choice = tonic;
+  const n = circleSlots.length;
+  for (let step = 1; step <= n; step++) {
+    const next = (activeSlot + step) % n;
+    if (!circleSlots[next].choice) {
+      activeSlot = next;
+      break;
+    }
+  }
+  refreshCircle();
+}
+
+function refreshCircle() {
+  const quality = currentQuestion.quality;
+  circleSlots.forEach((slot, i) => {
+    slot.el.classList.toggle("active", i === activeSlot);
+    slot.el.classList.toggle("filled", !!slot.choice);
+    slot.el.querySelector(".slot-text").textContent = slot.choice
+      ? showTonic(slot.choice, quality)
+      : "";
+  });
+  const chosen = activeSlot >= 0 ? circleSlots[activeSlot].choice : null;
+  circleAnswersEl.querySelectorAll("[data-tonic]").forEach((btn) => {
+    btn.classList.toggle("selected", btn.dataset.tonic === chosen);
+  });
+  doneBtn.disabled = circleSlots.some((s) => !s.choice);
+}
+
+function handleCircleDone() {
+  answered = true;
+  total++;
+  const quality = currentQuestion.quality;
+  let right = 0;
+
+  circleSlots.forEach((slot) => {
+    const ok = slot.choice === slot.answer;
+    if (ok) right++;
+    slot.el.classList.remove("active", "filled");
+    slot.el.classList.add(ok ? "correct" : "wrong");
+    slot.el.querySelector(".slot-text").textContent = showTonic(slot.answer, quality);
+    if (!ok) {
+      // Show what was picked, just inside the spot, toward the center.
+      const p = circlePoint(slot.pos, CIRCLE_RADIUS - 36);
+      circleSvg.appendChild(
+        svgEl("text", { class: "circle-wrong", x: p.x, y: p.y }, `✗${showTonic(slot.choice, quality)}`),
+      );
+    }
+  });
+  circleAnswersEl.querySelectorAll("[data-tonic]").forEach((btn) => {
+    btn.disabled = true;
+    btn.classList.remove("selected");
+  });
+
+  const isCorrect = right === circleSlots.length;
+  if (isCorrect) correct++;
+  requeueIfWrong(isCorrect);
+
+  doneBtn.disabled = false;
+  doneBtn.textContent = "Next Question →";
+
+  feedbackEl.classList.remove("hidden");
+  if (isCorrect) {
+    feedbackEl.classList.add("correct");
+    feedbackEl.textContent = "✅  Correct!";
+  } else {
+    feedbackEl.classList.add("incorrect");
+    feedbackEl.textContent = `❌  Not quite — ${right} of ${circleSlots.length} right. The yellow spots show the right keys.`;
   }
 
   scoreEl.textContent = `Score: ${correct} / ${total}`;

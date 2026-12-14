@@ -442,3 +442,100 @@ h1 {
 .name-picker + .name-picker {
   margin-top: 16px;
 }
+
+/* ── Fill-in-the-circle question ── */
+.key-name.category {
+  font-size: 1.8rem;
+}
+
+.circle-container {
+  padding: 8px;
+}
+
+#circle-svg {
+  display: block;
+  width: 100%;
+  max-width: 340px;
+  height: auto;
+  margin: 0 auto;
+}
+
+#circle-svg text {
+  text-anchor: middle;
+  dominant-baseline: central;
+}
+
+.circle-ring {
+  fill: none;
+  stroke: #e8e0d0;
+  stroke-width: 2;
+}
+
+.circle-center {
+  font-size: 72px;
+  fill: #ece5d6;
+}
+
+.circle-dot {
+  fill: #d5ccb9;
+}
+
+.circle-count {
+  font-size: 12px;
+  font-weight: 600;
+  fill: #95a5a6;
+}
+
+.circle-anchor circle {
+  fill: #e8e0d0;
+}
+
+.circle-anchor text {
+  font-size: 16px;
+  font-weight: 700;
+  fill: #7f8c8d;
+}
+
+.circle-slot {
+  cursor: pointer;
+}
+
+.circle-slot circle {
+  fill: #fff;
+  stroke: #c8cfdb;
+  stroke-width: 2;
+  transition: fill 0.15s, stroke 0.15s;
+}
+
+.circle-slot.filled circle {
+  fill: #f0f3f8;
+}
+
+.circle-slot.active circle {
+  fill: #e6e9fc;
+  stroke: #667eea;
+  stroke-width: 3;
+}
+
+.circle-slot.correct circle {
+  fill: #d4edda;
+  stroke: #28a745;
+}
+
+.circle-slot.wrong circle {
+  fill: #fff3cd;
+  stroke: #ffc107;
+}
+
+.slot-text {
+  font-size: 16px;
+  font-weight: 700;
+  fill: #2c3e50;
+  pointer-events: none;
+}
+
+.circle-wrong {
+  font-size: 12px;
+  font-weight: 700;
+  fill: #dc3545;
+}

@@ -8,6 +8,7 @@ A simple web-based quiz for practicing major and minor key signatures using the 
 - Choose quiz difficulty level
 - Switch between major, minor, or both modes
 - Interactive staff display with sharps and flats
+- Fill-in-the-circle questions: name every sharp (or flat) major or minor key in the level on a circle of fifths
 - Score tracking and reset button
 
 ## How to Run
