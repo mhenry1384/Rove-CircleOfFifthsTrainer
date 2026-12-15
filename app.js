@@ -1128,12 +1128,17 @@ helpDialog.addEventListener("click", (e) => {
 // The layout is designed at 520px wide. On tablets that leaves big empty
 // margins, so zoom the whole app until it fills the width (leaving a small
 // margin). Phones narrower than the design are left at 100%.
+// The app is meant for portrait only (the manifest locks installed apps to
+// portrait). Where the browser can't lock it, landscape uses the same scale
+// as portrait (based on the screen's shorter side), so it doesn't blow up.
 const APP_WIDTH = 520;
 const SIDE_MARGIN = 16;
 const appEl = document.querySelector(".app");
 
 function fitWidth() {
-  const available = document.documentElement.clientWidth - 2 * SIDE_MARGIN;
+  const width = document.documentElement.clientWidth;
+  const portraitWidth = Math.min(width, window.innerHeight);
+  const available = portraitWidth - 2 * SIDE_MARGIN;
   const scale = Math.max(1, available / APP_WIDTH);
   appEl.style.zoom = scale;
   document.documentElement.style.setProperty("--ui-scale", scale);
@@ -1141,3 +1146,9 @@ function fitWidth() {
 
 fitWidth();
 window.addEventListener("resize", fitWidth);
+
+// Ask for portrait too; this only works where the browser allows it
+// (installed apps, full screen), so ignore failures.
+if (screen.orientation && screen.orientation.lock) {
+  screen.orientation.lock("portrait").catch(() => {});
+}
