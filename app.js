@@ -1114,3 +1114,12 @@ if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitClef);
 loadSettings();
 buildActiveKeys();
 loadQuestion();
+
+// ── Key signature cheat sheet ──
+const helpDialog = document.getElementById("help-dialog");
+document.getElementById("help-btn").addEventListener("click", () => helpDialog.showModal());
+document.getElementById("help-close").addEventListener("click", () => helpDialog.close());
+// Tap outside the panel (on the backdrop) to close.
+helpDialog.addEventListener("click", (e) => {
+  if (e.target === helpDialog) helpDialog.close();
+});

@@ -13,10 +13,13 @@
   <body>
     <div class="app">
       <!-- App version: increment on every change (see AGENTS.md) -->
-      <h1>Rove Circle Of Fifths Trainer <span class="version">v7</span></h1>
+      <h1>Rove Circle Of Fifths Trainer <span class="version">v8</span></h1>
       <div class="score-bar">
         <span id="score">Score: 0 / 0</span>
-        <button id="reset-btn" class="reset-btn">Reset</button>
+        <div class="score-buttons">
+          <button id="help-btn" class="reset-btn" type="button">Key Signatures</button>
+          <button id="reset-btn" class="reset-btn">Reset</button>
+        </div>
       </div>
 
       <div class="settings-bar">
@@ -147,6 +150,54 @@
       </div>
 
     </div>
+
+    <!-- Key signature cheat sheet overlay -->
+    <dialog id="help-dialog" class="help-dialog" aria-labelledby="help-title">
+      <div class="help-header">
+        <h2 id="help-title">Key Signatures</h2>
+        <button id="help-close" class="help-close" type="button" aria-label="Close">&times;</button>
+      </div>
+      <div class="help-body">
+        <h3>Quick Recognition Rules</h3>
+        <p><strong>Sharp keys:</strong> the major key is a half step above the last sharp. The minor key is a half step below the last sharp.
+          So one sharp (F♯) means G major and e minor.</p>
+        <p><strong>Flat keys:</strong> the major key is the second to last flat (the exception is F major). The minor key is a minor third lower.
+          So two flats (B♭ E♭) means B♭ major and g minor.</p>
+
+        <h3>C Major / a Minor</h3>
+        <p>No sharps or flats.</p>
+
+        <h3>Order of the Sharps</h3>
+        <p>The Nth key has N sharps/flats. So D major has 2 sharps. Each one goes up by a fifth.</p>
+        <p class="help-notes">F♯ C♯ G♯ D♯ A♯ E♯ B♯</p>
+        <p class="help-mnemonic">Funky Chords Give Drummers An Extra Beat.</p>
+
+        <h3>Order of the Flats</h3>
+        <p>Each one goes down by a fifth (up by a fourth).</p>
+        <p class="help-notes">B♭ E♭ A♭ D♭ G♭ C♭ F♭</p>
+        <p class="help-mnemonic">Boys Eat Apples During Gym Class Forever.</p>
+
+        <h3>Major Keys with Sharps</h3>
+        <p>It's the order of the sharps, but starting on G. At the point where it wraps around to the F C, they get sharps.</p>
+        <p class="help-notes">G D A E B F♯ C♯</p>
+        <p class="help-mnemonic">Give Drummers An Extra Beat, Funky Chords.</p>
+
+        <h3>Minor Keys with Sharps</h3>
+        <p>It's the order of the sharps, but starting on e (so 3 places later than the major keys). At the point where it wraps, they get sharps.</p>
+        <p class="help-notes">e b f♯ c♯ g♯ d♯ a♯</p>
+        <p class="help-mnemonic">Extra Beat, Funky Chords Give Drummers An.</p>
+
+        <h3>Major Keys with Flats</h3>
+        <p>It's the order of the flats, but starting on F. At the point where it wraps, they get flats.</p>
+        <p class="help-notes">F B♭ E♭ A♭ D♭ G♭ C♭</p>
+        <p class="help-mnemonic">Forever, Boys Eat Apples During Gym Class.</p>
+
+        <h3>Minor Keys with Flats</h3>
+        <p>It's the order of the flats, but starting on d (so 3 places earlier than the major keys). At the point where it wraps, they get flats.</p>
+        <p class="help-notes">d g c f b♭ e♭ a♭</p>
+        <p class="help-mnemonic">During Gym Class Forever, Boys Eat Apples.</p>
+      </div>
+    </dialog>
 
     <script src="app.js"></script>
     <script>
