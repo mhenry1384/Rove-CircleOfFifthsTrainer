@@ -1123,3 +1123,21 @@ document.getElementById("help-close").addEventListener("click", () => helpDialog
 helpDialog.addEventListener("click", (e) => {
   if (e.target === helpDialog) helpDialog.close();
 });
+
+// ── Scale up to fill wide screens ──
+// The layout is designed at 520px wide. On tablets that leaves big empty
+// margins, so zoom the whole app until it fills the width (leaving a small
+// margin). Phones narrower than the design are left at 100%.
+const APP_WIDTH = 520;
+const SIDE_MARGIN = 16;
+const appEl = document.querySelector(".app");
+
+function fitWidth() {
+  const available = document.documentElement.clientWidth - 2 * SIDE_MARGIN;
+  const scale = Math.max(1, available / APP_WIDTH);
+  appEl.style.zoom = scale;
+  document.documentElement.style.setProperty("--ui-scale", scale);
+}
+
+fitWidth();
+window.addEventListener("resize", fitWidth);
