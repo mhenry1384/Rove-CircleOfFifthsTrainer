@@ -185,6 +185,7 @@ const scoreEl = document.getElementById("score");
 const feedbackEl = document.getElementById("feedback");
 const resetBtn = document.getElementById("reset-btn");
 const doneBtn = document.getElementById("done-btn");
+const clearBtn = document.getElementById("clear-btn");
 const accidentalsG = document.getElementById("accidentals-group");
 const staffLabel = document.getElementById("staff-label");
 const toggleBtns = document.querySelectorAll("#accidental-answers .toggle-btn");
@@ -384,6 +385,7 @@ function loadQuestion() {
   doneBtn.textContent = "Done";
 
   const isCircle = questionType === "circle";
+  clearBtn.classList.toggle("hidden", !isCircle);
   staffContainerEl.classList.toggle("hidden", isCircle);
   circleContainerEl.classList.toggle("hidden", !isCircle);
   circleAnswersEl.classList.add("hidden");
@@ -892,8 +894,17 @@ function refreshCircle() {
   doneBtn.disabled = circleSlots.some((s) => !s.choice);
 }
 
+/** Empty every spot and start again from the first one */
+function clearCircle() {
+  if (answered) return;
+  circleSlots.forEach((slot) => (slot.choice = null));
+  activeSlot = 0;
+  refreshCircle();
+}
+
 function handleCircleDone() {
   answered = true;
+  clearBtn.classList.add("hidden");
   total++;
   const quality = currentQuestion.quality;
   let right = 0;
@@ -946,6 +957,7 @@ doneBtn.addEventListener("click", () => {
 
   handleDone();
 });
+clearBtn.addEventListener("click", clearCircle);
 resetBtn.addEventListener("click", () => {
   correct = 0;
   total = 0;
