@@ -238,8 +238,10 @@ h1 {
 }
 
 /* ── Answer Buttons ── */
+/* No bottom margin: the card's own padding gives the same space below Done
+   as above the prompt. The feedback box adds its own gap when shown. */
 .answers {
-  margin-bottom: 20px;
+  margin-bottom: 0;
 }
 
 .answer-label {
@@ -357,7 +359,7 @@ h1 {
   border-radius: 10px;
   font-weight: 600;
   font-size: 1rem;
-  margin-bottom: 16px;
+  margin-top: 20px;
   transition: all 0.3s;
 }
 
